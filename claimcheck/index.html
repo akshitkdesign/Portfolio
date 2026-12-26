@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClaimCheck</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#17151f;--soft:#5d5967;--line:#e2ded5;--accent:#5434c4;--ok:#47766a;--bad:#a9604c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f0f;--ink:#f2eee7;--soft:#a7a29b;--line:#2a2927;--accent:#b7a4ec;--ok:#8fbcae;--bad:#d69a86}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.6 'DM Sans',sans-serif;padding:56px 24px}
+main{max-width:760px;margin:auto}h1{font:500 36px 'Cormorant Garamond',serif}h1 em,h2 em{color:var(--accent)}
+h2{font:500 34px/1.25 'Cormorant Garamond',serif;margin-bottom:20px}h3{font:italic 500 19px 'Cormorant Garamond',serif;color:var(--soft);margin-bottom:14px}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:36px 0 56px}
+.card{padding:36px 0;border-top:1px solid var(--line)}aside .card{padding:20px 0 0}
+p,small,summary{color:var(--soft)}small{font-size:12px}summary{cursor:pointer;padding:10px 0;border-top:1px solid var(--line)}
+label{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+input[type=number]{width:96px;background:none;border:0;color:var(--ink);font:inherit;text-align:right}input[type=file]{width:100%;font:inherit;color:var(--soft)}
+input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:30px;padding:5px 16px;margin-right:12px;cursor:pointer}
+#status{font-size:12px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;border-top:1px solid var(--line)}.two .card{border:0}
+.two h2{font-size:25px}
+.bar{display:flex;height:4px;border-radius:4px;overflow:hidden;background:var(--line);margin:8px 0 12px}.bar i{display:block;transition:width .6s}
+.key{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px}.key b{display:block;font:500 32px 'Cormorant Garamond',serif}
+.ok{color:var(--ok)}.bad{color:var(--bad)}i.ok{background:var(--ok)}i.bad{background:var(--bad)}
+svg{width:100%;height:auto;display:block;margin-bottom:10px}svg text{font:11px 'DM Sans',sans-serif;fill:var(--soft)}svg polyline{stroke-width:1.5}svg circle{r:4}
+.item{margin-bottom:22px}.item div:first-child{display:flex;justify-content:space-between;gap:8px}
+blockquote{font:italic 16px/1.6 'Cormorant Garamond',serif;color:var(--soft);border-left:1px solid var(--accent);padding-left:14px;margin:4px 0 16px}
+@media(max-width:640px){aside,.two{grid-template-columns:1fr;gap:0}}@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+nav{max-width:760px;margin:0 auto 48px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}nav a{color:var(--soft);text-decoration:none;margin-right:18px}nav a.on{color:var(--accent)}nav>a{font:500 20px 'Cormorant Garamond',serif;color:var(--ink)}
+.view{display:none;max-width:760px;margin:auto}.view.show{display:block}.view>h3{margin-top:36px}
+.paths{margin:32px 0}.paths a{display:block;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);padding:22px 0;transition:padding .25s}.paths a:hover{padding-left:10px;color:var(--accent)}.paths b{display:block;font:500 25px 'Cormorant Garamond',serif}
+.steps{display:flex;list-style:none;padding:0;gap:8px;margin:20px 0}.steps li{flex:1}.steps button{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0}.steps button.on{color:var(--accent);border-color:var(--accent)}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:30px;padding:8px 22px;margin-top:12px;cursor:pointer}
+aside{display:block;margin:0}aside .card,main>section{display:none}main[data-step="1"] aside .card:nth-child(1),main[data-step="2"] aside .card:nth-child(2),main[data-step="3"]>section{display:block}
+select,textarea,#claim input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}textarea{width:100%;padding:14px}li{margin:8px 0 8px 18px}.steps li{margin:0}
+.view.show{animation:rise .6s cubic-bezier(.2,.7,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.paths a{animation:rise .7s backwards;position:relative}.paths a:nth-child(2){animation-delay:.1s}.paths a:nth-child(3){animation-delay:.2s}
+.paths a::after{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--accent);transition:width .5s}.paths a:hover::after{width:100%}
+main[data-step="1"] aside .card:nth-child(1),main[data-step="2"] aside .card:nth-child(2),main[data-step="3"]>section{animation:rise .5s}
+main[data-step="3"] polyline{stroke-dasharray:1400;animation:draw 1.6s ease}@keyframes draw{from{stroke-dashoffset:1400}}
+main[data-step="3"] .bar i{animation:grow 1s cubic-bezier(.2,.7,.2,1)}@keyframes grow{from{width:0}}
+button{transition:border-color .25s,color .25s,transform .25s}button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}#theme{margin:0 18px 0 0;padding:2px 10px}
+.room{display:grid;grid-template-columns:1fr 1fr 1fr;padding:9px 0;border-top:1px solid var(--line)}.room span+span{text-align:right}.room.on{color:var(--accent)}
+.ring{width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--ok) var(--p,0%),var(--line) 0);display:grid;place-items:center;margin-bottom:14px}.ring span{width:66px;height:66px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.chk input:checked{accent-color:var(--ok)}main[data-step="1"]>section,main[data-step="2"]>section{display:none}
+:root[data-theme="light"]{color-scheme:light;--bg:#fbfaf7;--ink:#17151f;--soft:#5d5967;--line:#e2ded5;--accent:#5434c4;--ok:#47766a;--bad:#a9604c}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f0f0f;--ink:#f2eee7;--soft:#a7a29b;--line:#2a2927;--accent:#b7a4ec;--ok:#8fbcae;--bad:#d69a86}
+@media print{nav,aside,.steps,#print,main>p{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#buy select,#buy input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:110px;margin-left:6px}#buy label>span:first-child{max-width:55%}
+</style></head><body><nav><a href="#home">ClaimCheck</a><span><button id="theme" aria-label="Switch light or dark">◐</button><a href="#hospital">Hospital visit</a><a href="#claim">Claim problem</a><a href="#buy">Buying a policy</a></span></nav>
+<div class="view" id="home"><h2>Understand your health insurance <em>before it costs you.</em></h2>
+<p>Choose what is happening. Each path takes a few minutes and explains every step.</p>
+<div class="paths">
+<a href="#hospital"><b>I’m going to hospital</b><small>See what you may pay and which room to pick.<br>Have ready: policy PDF, hospital estimate.</small></a>
+<a href="#claim"><b>My claim has a problem</b><small>Get a complaint letter and your next steps.<br>Have ready: claim number, insurer’s reply.</small></a>
+<a href="#buy"><b>I’m buying a policy</b><small>Compare two policies on what matters.<br>Have ready: both brochures.</small></a></div>
+<h3>Words made simple</h3><details><summary>Sum insured</summary><p>The most your insurer pays in one policy year.</p></details><details><summary>Co-pay</summary><p>A fixed share of the bill that you pay.</p></details><details><summary>Room rent limit</summary><p>The highest daily room price your policy fully supports.</p></details><details><summary>Proportionate deduction</summary><p>Picking a costlier room can also reduce what is paid for doctors and surgery.</p></details><details><summary>Waiting period</summary><p>Time you must hold the policy before certain illnesses are covered.</p></details><details><summary>Cashless</summary><p>The insurer pays the hospital directly, after approval.</p></details><details><summary>Reimbursement</summary><p>You pay first and claim the money back.</p></details><p><small>Your PDF is read by the app running on your own computer. This is guidance, not insurance or legal advice.</small></p></div>
+<div class="view" id="claim"><h2>Let’s sort out <em>your claim.</em></h2>
+<label>What happened?<select id="prob"><option>My claim was rejected</option><option>I was paid less than I claimed</option><option>My claim is delayed</option><option>Cashless was refused</option></select></label>
+<label>Insurer<input id="ins"></label><label>Policy number<input id="pno"></label><label>Claim number<input id="cno"></label><label>Amount in dispute (₹)<input id="amt" inputmode="numeric"></label>
+<label>Reason they gave<input id="why"></label>
+<h3>Your letter</h3><textarea id="letter" rows="14"></textarea><button id="copy">Copy letter</button>
+<h3>What to do next</h3><ol><li><b>Send the letter</b> to the insurer’s Grievance Redressal Officer and keep proof. Allow about two weeks.</li>
+<li><b>No good answer?</b> Register it on IRDAI’s portal, bimabharosa.irdai.gov.in.</li>
+<li><b>Still unresolved?</b> Go to the Insurance Ombudsman (free, up to ₹50 lakh): after a rejection or one month without reply, and within one year.</li></ol>
+<h3>Your deadline</h3><label>Date of the insurer’s final reply<input id="rd" type="date"></label><label>No reply? Date you sent the letter<input id="sd" type="date"></label><p id="dead" aria-live="polite">Add a date to see your last day to reach the Ombudsman.</p><h3>Keep these together</h3><p>Policy, claim form, rejection or settlement letter, hospital bills, discharge summary, prescriptions, test reports and every email.</p></div>
+<div class="view" id="buy"><h2>Find the policy that <em>fits you.</em></h2><h3>1. About you</h3><label>Room price a day at your preferred hospital (₹)<input type="number" min="0" id="u_rate" value="8000"></label><label>Cost of a hospital stay you want to be ready for (₹)<input type="number" min="0" id="u_cost" value="200000"></label><label>Do you already have an illness, such as diabetes or blood pressure?<select id="u_ill"><option value="">Not sure</option><option>Yes</option><option>No</option></select></label><h3>2. The two policies</h3><p>Copy these from each brochure. Leave blank if you don’t know; we’ll tell you what to ask.</p><label><b>Question</b><span><b>Policy A</b> · <b>Policy B</b></span></label><label><span>Yearly premium (₹)</span><span><input type="number" min="0" id="a_prem" value=""><input type="number" min="0" id="b_prem" value=""></span></label><label><span>Sum insured (₹)</span><span><input type="number" min="0" id="a_sum" value=""><input type="number" min="0" id="b_sum" value=""></span></label><label><span>Room limit a day (₹, 0 if none)</span><span><input type="number" min="0" id="a_room" value=""><input type="number" min="0" id="b_room" value=""></span></label><label><span>Co-pay (%, 0 if none)</span><span><input type="number" min="0" id="a_co" value=""><input type="number" min="0" id="b_co" value=""></span></label><label><span>Wait for existing illness (years)</span><span><input type="number" min="0" id="a_wait" value=""><input type="number" min="0" id="b_wait" value=""></span></label><label><span>Limits on particular surgeries?</span><span><select id="a_sub"><option value="">Not sure</option><option>Yes</option><option>No</option></select><select id="b_sub"><option value="">Not sure</option><option>Yes</option><option>No</option></select></span></label><label><span>Your hospital in its network?</span><span><select id="a_net"><option value="">Not sure</option><option>Yes</option><option>No</option></select><select id="b_net"><option value="">Not sure</option><option>Yes</option><option>No</option></select></span></label><h3>3. Your answer</h3><div id="verdict" aria-live="polite"></div></div>
+<main id="hospital" class="view">
+<header><h1>Claim<em>Check</em></h1><p>See what you may pay before the hospital bill arrives.</p></header>
+<ol class="steps"><li><button data-s="1">1. Policy</button></li><li><button data-s="2">2. Hospital estimate</button></li><li><button data-s="3">3. Your result</button></li></ol><p>The boxes hold example numbers. Replace them with yours.</p>
+<aside>
+<div class="card"><h3>1. Add your policy</h3><input id="pdf" type="file" accept="application/pdf" hidden><p id="status" aria-live="polite">Type your policy limits below. PDF reading works in the local version.</p>
+<label>Sum insured (₹)<input id="sum" type="number" value="500000"></label>
+<label>Room limit (% a day)<input id="pct" type="number" value="1"></label>
+<label>Room maximum (₹)<input id="max" type="number" value="15000"></label>
+<label>Co-pay (%)<input id="copay" type="number" value="0"></label><p><small>Sum insured: the most your policy pays in a year. Co-pay: the share you always pay. Both are in your policy schedule.</small></p><button data-s="2">Next</button></div>
+<div class="card"><h3>2. Add the hospital estimate</h3>
+<label>Room per day (₹)<input id="rate" type="number" value="8000"></label>
+<label>Days<input id="days" type="number" value="4"></label>
+<label>Surgeon, theatre (₹)<input id="assoc" type="number" value="100000"></label>
+<label>Medicines, tests (₹)<input id="exempt" type="number" value="68000"></label><p><small>Ask the hospital billing desk for a written, itemised estimate.</small></p><button data-s="3">Show my result</button></div>
+</aside>
+<section id="out" aria-live="polite"></section><section id="extra"><h3>Compare rooms</h3><div id="rooms"></div><h3>Before you are admitted</h3><div class="ring" id="ring"><span></span></div><div id="todo"><label class="chk"><span>Ask for a room within my limit</span><input type="checkbox"></label><label class="chk"><span>Get a written, itemised estimate</span><input type="checkbox"></label><label class="chk"><span>Tell the insurer or TPA about the admission</span><input type="checkbox"></label><label class="chk"><span>Carry policy card and ID</span><input type="checkbox"></label><label class="chk"><span>Send the cashless request</span><input type="checkbox"></label><label class="chk"><span>Keep every bill and report</span><input type="checkbox"></label></div><button id="print">Save as PDF or print</button></section>
+</main><script>
+// Same rules as claimcheck/engine.py. Keep the two in step.
+function estimate(p, b) {
+  const limit = Math.min(p.sum * p.pct / 100, p.max);
+  const ratio = Math.min(1, limit / b.rate);
+  const reduced = ratio < 1 ? 'Reduced: room above limit' : 'Within room limit';
+  let left = p.sum;
+  const lines = [
+    ['Room, ' + b.days + ' days', b.rate * b.days, ratio, reduced],
+    ['Surgeon, theatre, doctor visits', b.assoc, ratio, reduced],
+    ['Medicines, implants, tests', b.exempt, 1, 'Not reduced']
+  ].map(([name, billed, r, why]) => {
+    let insurer = Math.round(billed * r * (1 - p.copay / 100));
+    if (insurer > left) { insurer = left; why += '; sum insured used up'; }
+    left -= insurer;
+    return { name, billed: Math.round(billed), insurer, you: Math.round(billed) - insurer, why };
+  });
+  const total = k => lines.reduce((s, l) => s + l[k], 0);
+  return { limit, lines, billed: total('billed'), insurer: total('insurer'), you: total('you') };
+}
+
+const $=id=>document.getElementById(id),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const ids=['sum','pct','max','copay','rate','days','assoc','exempt'];
+let found=null;
+const bar=(a,b)=>`<div class="bar"><i class="ok" style="width:${a}%"></i><i class="bad" style="width:${b}%"></i></div>`;
+function bed(c){return `<svg viewBox="0 0 120 60" style="max-width:120px" aria-hidden="true" fill="none" stroke="var(--${c})" stroke-width="1.5" stroke-linecap="round"><path d="M10 10v44M10 40h100v14M10 30h100v10"/><circle cx="28" cy="22" r="6"/><path d="M42 30v-8h50q18 0 18 8"/></svg>`;}
+function chart(v,limit){
+  const top=Math.max(v.rate*1.25,limit*2),ys=[];
+  for(let i=0;i<=40;i++){const x=top*i/40||1;ys.push([x,estimate(v,{...v,rate:x}).you]);}
+  const now=estimate(v,v).you,most=Math.max(now,...ys.map(p=>p[1]),1);
+  const X=x=>10+x/top*480,Y=y=>150-y/most*125;
+  return `<svg viewBox="0 0 500 175" role="img" aria-label="What you pay rises once the room costs more than ${rs(limit)} a day">
+  <path d="M10 150H490" stroke="var(--line)"/><path d="M${X(limit)} 20V150" stroke="var(--ok)" stroke-dasharray="4 4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${ys.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>
+  <circle cx="${X(v.rate)}" cy="${Y(now)}" r="6" fill="var(--bad)"/>
+  <text x="${X(limit)}" y="166" text-anchor="middle">limit ${rs(limit)}</text><text x="490" y="166" text-anchor="end">room price a day →</text>
+  <text x="10" y="14">you pay, up to ${rs(most)}</text></svg>`;
+}
+function sources(){
+  if(!found)return '';
+  const names={room_percent:'Room limit',room_max_per_day:'Room maximum',proportionate_deduction:'Linked charges are reduced too',copay_mentioned:'Co-pay (only in some cases)'};
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return '<div class="card"><h3>Where this comes from in your policy</h3>'+Object.entries(names).map(([k,n])=>found[k]?`<details><summary>${n} · page ${found[k].page}</summary><blockquote>${esc(found[k].quote)}</blockquote></details>`:`<p>${n}: not found</p>`).join('')+'</div>';
+}
+function draw(){
+  const v=Object.fromEntries(ids.map(i=>[i,Number($(i).value)]));
+  if(Object.values(v).some(n=>n<0)||!v.sum||!v.rate||!v.days||v.copay>100){$('out').innerHTML='<div class="card">Check the numbers on the left.</div>'+sources();return;}
+  const r=estimate(v,v),limit=r.limit,over=v.rate>limit,share=r.billed?r.insurer/r.billed*100:0;
+  const save=r.you-estimate(v,{...v,rate:Math.min(v.rate,limit)}).you;
+  const big=Math.max(v.rate,limit);
+  $('out').innerHTML=`
+  <div class="card"><h2>${r.you?`You may need to pay <em>${rs(r.you)}</em> yourself.`:'Your insurance may cover <em>all of this</em>.'}</h2>
+  ${bar(share,100-share)}<div class="key"><span class="ok">Insurance pays<b>${rs(r.insurer)}</b></span><span class="bad">You pay<b>${rs(r.you)}</b></span><span>Total estimate<b>${rs(r.billed)}</b></span></div></div>
+  <div class="two"><div class="card"><h3>Your room</h3>${bed(over?'bad':'ok')}
+  <p>Room you picked: ${rs(v.rate)}</p>${bar(0,v.rate/big*100)}<p>Your limit: ${rs(limit)}</p>${bar(limit/big*100,0)}
+  <p class="${over?'bad':'ok'}">${over?rs(v.rate-limit)+' a day above your limit':'Within your limit'}</p></div>
+  <div class="card"><h3>What you can do</h3><h2>${save>0?`A room of ${rs(limit)} or less could save <em>${rs(save)}</em>.`:'A cheaper room would not change this.'}</h2><p>Ask the hospital which rooms fit your limit.</p></div></div>
+  <div class="card"><h3>How room price changes what you pay</h3>${chart(v,limit)}</div>
+  <div class="card"><h3>Line by line</h3>${r.lines.map(l=>{const a=l.billed?l.insurer/l.billed*100:0;return `<div class="item"><div><span>${l.name}</span><span class="${l.you?'bad':'ok'}">${l.you?'you pay '+rs(l.you):'covered'}</span></div>${bar(a,l.billed?100-a:0)}<small>${rs(l.billed)} billed · ${l.why}</small></div>`}).join('')}</div>
+  ${sources()}<p><small>Estimate only, not insurance advice. Leaves out ICU, waiting periods, exclusions, sub-limits and deductibles.</small></p>`;
+}
+$('pdf').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  $('status').textContent='Reading…';found=null;draw();
+  try{
+    const res=await fetch('/read',{method:'POST',headers:{'Content-Type':'application/pdf'},body:file}),data=await res.json();
+    if(!res.ok)throw new Error(data.error);
+    found=data;
+    if(data.room_percent)$('pct').value=data.room_percent.value;
+    if(data.room_max_per_day)$('max').value=data.room_max_per_day.value;
+    $('status').textContent=data.room_percent&&data.room_max_per_day?'Room limits filled in. Check them and your sum insured.':'Some limits were not found. Check the boxes by hand.';
+  }catch(err){$('status').textContent=location.protocol==='file:'?'Run python3 app.py first.':(err.message||'Upload failed.');}
+  draw();
+});
+document.addEventListener('input',e=>{if(e.target.type!=='file')draw();});draw();
+function step(n){$('hospital').dataset.step=n;document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',b.dataset.s==n));}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{step(b.dataset.s);scrollTo(0,0);}));step(1);
+function route(){const h=['hospital','claim','buy'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===h));
+document.querySelectorAll('nav span a').forEach(a=>a.classList.toggle('on',a.hash==='#'+h));scrollTo(0,0);}
+addEventListener('hashchange',route);route();
+function letter(){const g=(i,d)=>$(i).value.trim()||'['+d+']';
+$('letter').value=`To: The Grievance Redressal Officer, ${g('ins','insurer name')}
+
+Subject: ${$('prob').value}: claim ${g('cno','claim number')}, policy ${g('pno','policy number')}
+
+Dear Sir or Madam,
+
+${$('prob').value}. The amount in dispute is ₹${g('amt','amount')}.
+Reason given: ${g('why','reason, or "none given"')}.
+
+Please review this claim. If you do not agree, send me in writing the exact policy clause you rely on and how you calculated the amount.
+
+I request a reply within 14 days. If this is not resolved, I will approach Bima Bharosa and the Insurance Ombudsman.
+
+Documents attached.
+
+Yours faithfully,
+[your name, phone, date]`;}
+['prob','ins','pno','cno','amt','why'].forEach(i=>$(i).addEventListener('input',letter));letter();
+$('copy').addEventListener('click',()=>{const t=$('letter');t.select();navigator.clipboard.writeText(t.value).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Press Command + C');});
+function compare(){
+const v=i=>$(i).value,N=i=>v(i)===''?null:Number(v(i)),rate=N('u_rate'),cost=N('u_cost');
+if(!rate||!cost||cost<rate*4){$('verdict').innerHTML='<p>Enter a room price, and a stay cost of at least four days of that room.</p>';return;}
+const res=['a','b'].map((x,k)=>{const name='Policy '+'AB'[k],g=f=>N(x+'_'+f),ask=[],warn=[];
+const q={prem:'What is the yearly premium for my age?',sum:'What sum insured is this quote for?',room:'Is there a daily room rent limit, and how much?',co:'Is there any co-pay, including by age or city?'};
+for(const f in q)if(g(f)===null)ask.push(q[f]);
+if(v('u_ill')!=='No'){if(g('wait')===null)ask.push('How long before my existing illness is covered?');else if(g('wait'))warn.push('Your existing illness may not be covered for '+g('wait')+' years.');}
+if(!v(x+'_sub'))ask.push('Which surgeries have their own limit?');else if(v(x+'_sub')==='Yes')warn.push('Some surgeries are capped, so you may pay more than shown.');
+if(!v(x+'_net'))ask.push('Is my preferred hospital cashless with you?');else if(v(x+'_net')==='No')warn.push('Your hospital is outside the network, so you may have to pay first and claim later.');
+let you=null;
+if(g('sum')&&g('room')!==null&&g('co')!==null&&g('co')<=100){const rest=cost-rate*4;
+you=estimate({sum:g('sum'),pct:100,max:g('room')||Infinity,copay:g('co')},{rate,days:4,assoc:rest*.6,exempt:rest*.4}).you;}
+return {name,ask,warn,you,total:you!==null&&g('prem')!==null?g('prem')+you:null};});
+const [A,B]=res;let head='Fill in the premium, sum insured, room limit and co-pay for both to compare.';
+if(A.total!==null&&B.total!==null){const w=A.total<=B.total?A:B,d=Math.abs(A.total-B.total);
+head=d?`In a year with this hospital stay, ${w.name} costs you ${rs(d)} less.`:'Both cost you the same in a year with this stay.';
+if(d&&(w.warn.length||w.ask.length))head+=' Check the points below before choosing it.';}
+$('verdict').innerHTML=`<h2>${head}</h2>`+res.map(r=>`<h3>${r.name}</h3><p>${r.you===null?'Not enough information yet.':`You would pay about <b>${rs(r.you)}</b> for the stay${r.total===null?'':`, or ${rs(r.total)} including premium`}.`}</p>${r.warn.map(t=>`<p class="bad">${t}</p>`).join('')}${r.ask.length?'<p>Ask the insurer:</p><ul>'+r.ask.map(t=>`<li>${t}</li>`).join('')+'</ul>':''}`).join('')+'<p><small>Assumes a 4-day stay after any waiting period, with 60% of non-room costs reduced by room choice. A year without a claim costs only the premium. Exclusions are not checked.</small></p>';}
+$('buy').addEventListener('input',compare);compare();
+function rooms(){const v=Object.fromEntries(ids.map(i=>[i,Number($(i).value)]));
+if(!v.sum||!v.rate||!v.days){$('rooms').textContent='';return;}
+const limit=estimate(v,v).limit,list=[...new Set([limit*.6,limit,v.rate,limit*2].map(Math.round))].sort((a,b)=>a-b);
+$('rooms').innerHTML='<div class="room"><span>Room a day</span><span>Insurance pays</span><span>You pay</span></div>'+list.map(x=>{const r=estimate(v,{...v,rate:x});return `<div class="room${x===v.rate?' on':''}"><span>${rs(x)}${x===v.rate?' · yours':''}</span><span>${rs(r.insurer)}</span><span>${rs(r.you)}</span></div>`}).join('')+'<p><small>Assumes the other costs stay the same.</small></p>';}
+document.addEventListener('input',rooms);$('pdf').addEventListener('change',()=>setTimeout(rooms,1500));rooms();
+function count(){const el=document.querySelector('#out h2 em');if(!el||!/₹/.test(el.textContent)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const end=Number(el.textContent.replace(/[^0-9]/g,'')),t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0)/1000));el.textContent=rs(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);}
+document.querySelectorAll('[data-s="3"]').forEach(b=>b.addEventListener('click',()=>{draw();rooms();count();}));
+function ring(){const b=[...document.querySelectorAll('#todo input')],n=b.filter(x=>x.checked).length;$('ring').style.setProperty('--p',n/b.length*100+'%');$('ring').firstChild.textContent=n+'/'+b.length;}
+$('todo').addEventListener('change',ring);ring();$('print').addEventListener('click',()=>print());
+function deadline(){const a=$('rd').value,b=$('sd').value;if(!a&&!b)return;const d=new Date((a||b)+'T00:00');if(!a)d.setDate(d.getDate()+30);d.setFullYear(d.getFullYear()+1);
+const left=Math.ceil((d-Date.now())/864e5);$('dead').textContent='File with the Ombudsman by about '+d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+(left<0?'. This date seems to have passed; ask the Ombudsman office.':' ('+left+' days left). Do not wait until the end.');}
+$('rd').addEventListener('input',deadline);$('sd').addEventListener('input',deadline);
+$('theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';});
+</script></body></html>
